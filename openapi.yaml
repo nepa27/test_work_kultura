@@ -1,0 +1,431 @@
+openapi: 3.0.0
+info:
+  title: Flight Manager API
+  version: 1.0.0
+  description: API для управления самолетами и их перелетами
+  contact:
+    name: API Support
+    email: support@flightmanager.com
+
+servers:
+  - url: http://localhost:8080/api
+    description: Development server
+
+paths:
+  /airplanes:
+    get:
+      summary: Получить список всех самолетов
+      operationId: listAirplanes
+      tags:
+        - Airplanes
+      responses:
+        '200':
+          description: Успешный запрос
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Airplane'
+        '500':
+          description: Внутренняя ошибка сервера
+    post:
+      summary: Создать новый самолет
+      operationId: createAirplane
+      tags:
+        - Airplanes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AirplaneInput'
+            examples:
+              boeing:
+                summary: Boeing 737
+                value:
+                  model: "Boeing 737-800"
+                  capacity: 189
+                  registration: "N12345"
+              airbus:
+                summary: Airbus A320
+                value:
+                  model: "Airbus A320"
+                  capacity: 150
+                  registration: "D-ABCD"
+      responses:
+        '201':
+          description: Самолет успешно создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Airplane'
+        '400':
+          description: Неверные входные данные
+        '500':
+          description: Внутренняя ошибка сервера
+
+  /airplanes/{id}:
+    get:
+      summary: Получить самолет по ID
+      operationId: getAirplane
+      tags:
+        - Airplanes
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: UUID самолета
+          example: "550e8400-e29b-41d4-a716-446655440000"
+      responses:
+        '200':
+          description: Информация о самолете
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Airplane'
+        '404':
+          description: Самолет не найден
+        '500':
+          description: Внутренняя ошибка сервера
+    put:
+      summary: Обновить данные самолета
+      operationId: updateAirplane
+      tags:
+        - Airplanes
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: UUID самолета
+          example: "550e8400-e29b-41d4-a716-446655440000"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AirplaneInput'
+      responses:
+        '200':
+          description: Самолет успешно обновлен
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Airplane'
+        '404':
+          description: Самолет не найден
+        '400':
+          description: Неверные входные данные
+        '500':
+          description: Внутренняя ошибка сервера
+    delete:
+      summary: Удалить самолет
+      operationId: deleteAirplane
+      tags:
+        - Airplanes
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: UUID самолета
+          example: "550e8400-e29b-41d4-a716-446655440000"
+      responses:
+        '204':
+          description: Самолет успешно удален
+        '404':
+          description: Самолет не найден
+        '500':
+          description: Внутренняя ошибка сервера
+
+  /flights:
+    get:
+      summary: Получить список всех перелетов
+      operationId: listFlights
+      tags:
+        - Flights
+      parameters:
+        - name: airplane_id
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Фильтр по ID самолета
+          example: "550e8400-e29b-41d4-a716-446655440000"
+      responses:
+        '200':
+          description: Успешный запрос
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Flight'
+        '500':
+          description: Внутренняя ошибка сервера
+    post:
+      summary: Создать новый перелет
+      operationId: createFlight
+      tags:
+        - Flights
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FlightInput'
+            examples:
+              domestic:
+                summary: Внутренний рейс
+                value:
+                  airplane_id: "550e8400-e29b-41d4-a716-446655440000"
+                  origin: "SVO"
+                  destination: "LED"
+                  departure_time: "2025-10-10T10:00:00"
+                  arrival_time: "2025-10-10T11:30:00"
+                  status: "scheduled"
+              international:
+                summary: Международный рейс
+                value:
+                  airplane_id: "550e8400-e29b-41d4-a716-446655440000"
+                  origin: "JFK"
+                  destination: "LHR"
+                  departure_time: "2025-10-11T14:00:00"
+                  arrival_time: "2025-10-12T06:00:00"
+                  status: "scheduled"
+      responses:
+        '201':
+          description: Перелет успешно создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Flight'
+        '404':
+          description: Самолет не найден
+        '400':
+          description: Неверные входные данные
+        '500':
+          description: Внутренняя ошибка сервера
+
+  /flights/{id}:
+    get:
+      summary: Получить перелет по ID
+      operationId: getFlight
+      tags:
+        - Flights
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: UUID перелета
+          example: "660e8400-e29b-41d4-a716-446655440000"
+      responses:
+        '200':
+          description: Информация о перелете
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Flight'
+        '404':
+          description: Перелет не найден
+        '500':
+          description: Внутренняя ошибка сервера
+    put:
+      summary: Обновить данные перелета
+      operationId: updateFlight
+      tags:
+        - Flights
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: UUID перелета
+          example: "660e8400-e29b-41d4-a716-446655440000"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FlightInput'
+      responses:
+        '200':
+          description: Перелет успешно обновлен
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Flight'
+        '404':
+          description: Перелет не найден
+        '400':
+          description: Неверные входные данные
+        '500':
+          description: Внутренняя ошибка сервера
+    delete:
+      summary: Удалить перелет
+      operationId: deleteFlight
+      tags:
+        - Flights
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: UUID перелета
+          example: "660e8400-e29b-41d4-a716-446655440000"
+      responses:
+        '204':
+          description: Перелет успешно удален
+        '404':
+          description: Перелет не найден
+        '500':
+          description: Внутренняя ошибка сервера
+
+components:
+  schemas:
+    Airplane:
+      type: object
+      required:
+        - id
+        - model
+        - capacity
+        - registration
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Уникальный идентификатор самолета
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        model:
+          type: string
+          description: Модель самолета
+          example: "Boeing 737-800"
+        capacity:
+          type: integer
+          minimum: 1
+          description: Вместимость пассажиров
+          example: 189
+        registration:
+          type: string
+          description: Регистрационный номер
+          example: "N12345"
+
+    AirplaneInput:
+      type: object
+      required:
+        - model
+        - capacity
+        - registration
+      properties:
+        model:
+          type: string
+          description: Модель самолета
+          example: "Boeing 737-800"
+        capacity:
+          type: integer
+          minimum: 1
+          description: Вместимость пассажиров
+          example: 189
+        registration:
+          type: string
+          description: Регистрационный номер
+          example: "N12345"
+
+    Flight:
+      type: object
+      required:
+        - id
+        - airplane_id
+        - origin
+        - destination
+        - departure_time
+        - arrival_time
+        - status
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Уникальный идентификатор перелета
+          example: "660e8400-e29b-41d4-a716-446655440000"
+        airplane_id:
+          type: string
+          format: uuid
+          description: ID самолета
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        origin:
+          type: string
+          description: Аэропорт вылета (IATA код)
+          example: "SVO"
+        destination:
+          type: string
+          description: Аэропорт назначения (IATA код)
+          example: "LED"
+        departure_time:
+          type: string
+          format: date-time
+          description: Время вылета
+          example: "2025-10-10T10:00:00"
+        arrival_time:
+          type: string
+          format: date-time
+          description: Время прибытия
+          example: "2025-10-10T11:30:00"
+        status:
+          type: string
+          enum: [scheduled, in_flight, completed, cancelled]
+          description: Статус перелета
+          example: "scheduled"
+
+    FlightInput:
+      type: object
+      required:
+        - airplane_id
+        - origin
+        - destination
+        - departure_time
+        - arrival_time
+      properties:
+        airplane_id:
+          type: string
+          format: uuid
+          description: ID самолета
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        origin:
+          type: string
+          description: Аэропорт вылета (IATA код)
+          example: "SVO"
+        destination:
+          type: string
+          description: Аэропорт назначения (IATA код)
+          example: "LED"
+        departure_time:
+          type: string
+          format: date-time
+          description: Время вылета
+          example: "2025-10-10T10:00:00"
+        arrival_time:
+          type: string
+          format: date-time
+          description: Время прибытия
+          example: "2025-10-10T11:30:00"
+        status:
+          type: string
+          enum: [scheduled, in_flight, completed, cancelled]
+          default: scheduled
+          description: Статус перелета
+          example: "scheduled"
+
+  responses:
+    NotFound:
+      description: Запрашиваемый ресурс не найден
+    ServerError:
+      description: Внутренняя ошибка сервера
